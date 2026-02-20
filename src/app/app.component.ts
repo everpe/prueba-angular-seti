@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { MutantDetectorComponent } from "./pages/mutant-detector/mutant-detector.component";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, MutantDetectorComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })

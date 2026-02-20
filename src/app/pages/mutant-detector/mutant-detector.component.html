@@ -1,0 +1,109 @@
+<div class="wrapper">
+
+  <div class="inner">
+
+    <header>
+      <span class="dna-icon">🧬</span>
+      <h1>MUTANTSCAN</h1>
+      <p class="subtitle">// Sistema de Detección de ADN Mutante //</p>
+    </header>
+
+    <!-- Input Panel -->
+    <div class="panel">
+      <div class="panel-label">▶ Configuración de secuencia</div>
+
+      <div class="controls">
+        <span class="ctrl-label">TAMAÑO:</span>
+        <button class="size-btn" (click)="changeSize(-1)">−</button>
+        <span class="size-display">{{ gridSize }}</span>
+        <button class="size-btn" (click)="changeSize(1)">+</button>
+        <span class="ctrl-label" style="margin-left:16px">PRESETS:</span>
+        <button class="btn-preset" (click)="loadPreset('mutant')">Mutante ✓</button>
+        <button class="btn-preset" (click)="loadPreset('human')">Humano ✗</button>
+        <button class="btn-preset" (click)="loadPreset('random')">Random</button>
+      </div>
+
+      <div
+        class="dna-grid"
+        [style.grid-template-columns]="'repeat(' + gridSize + ', 1fr)'"
+      >
+        <input
+          *ngFor="let cell of flatCells; let i = index"
+          class="dna-cell"
+          [class.highlight-h]="isHighlighted(i, 'h')"
+          [class.highlight-v]="isHighlighted(i, 'v')"
+          [class.highlight-d]="isHighlighted(i, 'd')"
+          [class.invalid]="cell.invalid"
+          maxlength="1"
+          [value]="cell.value"
+          (input)="onCellInput($event, i)"
+          (keydown)="onKeyDown($event, i)"
+        />
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="dot dot-h"></span> Horizontal</div>
+        <div class="legend-item"><span class="dot dot-v"></span> Vertical</div>
+        <div class="legend-item"><span class="dot dot-d"></span> Diagonal</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" (click)="analyze()">⚡ ANALIZAR ADN</button>
+        <button class="btn btn-secondary" (click)="clearGrid()">↺ LIMPIAR</button>
+      </div>
+    </div>
+
+    <!-- Result Panel -->
+    <div
+      class="result-panel"
+      *ngIf="result"
+      [class.mutant]="result.mutant"
+      [class.human]="!result.mutant"
+    >
+      <span class="result-icon">{{ result.mutant ? '🧬' : '🧑' }}</span>
+      <div class="result-title">{{ result.mutant ? 'MUTANTE DETECTADO' : 'ADN HUMANO' }}</div>
+      <div class="result-desc">
+        {{
+          result.mutant
+            ? '// ' + result.count + ' secuencia(s) encontradas — POSITIVO //'
+            : '// Solo ' + result.count + ' secuencia(s) — NEGATIVO //'
+        }}
+      </div>
+
+      <div class="result-sequences">
+        <span class="seq-badge horizontal" *ngIf="countByType('horizontal') > 0">
+          ↔ {{ countByType('horizontal') }} horizontal
+        </span>
+        <span class="seq-badge vertical" *ngIf="countByType('vertical') > 0">
+          ↕ {{ countByType('vertical') }} vertical
+        </span>
+        <span class="seq-badge diagonal" *ngIf="countByType('diagonal') > 0">
+          ↗ {{ countByType('diagonal') }} diagonal
+        </span>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <span class="stat-val">{{ gridSize }}×{{ gridSize }}</span>
+          <span class="stat-lbl">Matriz</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val">{{ result.count }}</span>
+          <span class="stat-lbl">Secuencias</span>
+        </div>
+      </div>
+
+      <div class="log">
+        <div class="log-entry" *ngFor="let s of result.sequences; let i = index">
+          <span class="tag">[SEQ-{{ i + 1 }}]</span>
+          {{ s.type.toUpperCase() }} — 4x{{ s.letter }} en ({{ formatCells(s.cells) }})
+        </div>
+        <div class="log-entry" *ngIf="result.sequences.length === 0">
+          <span class="tag">[INFO]</span> Sin secuencias repetidas de 4 bases
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+

@@ -1,0 +1,439 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --bg: #030810;
+  --surface: #070f1e;
+  --border: #0d2540;
+  --accent: #00f5a0;
+  --accent2: #00b4d8;
+  --danger: #ff3366;
+  --text: #c8d8e8;
+  --dim: #3a5068;
+  --glow: rgba(0, 245, 160, 0.15);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.wrapper {
+  font-family: 'Share Tech Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow-x: hidden;
+
+  // Grid background
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 245, 160, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 245, 160, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  // Scanlines
+  &::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.05) 2px,
+      rgba(0, 0, 0, 0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  > * { position: relative; z-index: 2; }
+}
+
+// ---- Max width container ----
+.inner {
+  width: 100%;
+  max-width: 900px;
+}
+
+// ---- Header ----
+header {
+  text-align: center;
+  margin-bottom: 50px;
+
+  .dna-icon {
+    font-size: 2.5rem;
+    display: inline-block;
+    animation: spin 8s linear infinite;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--dim);
+    font-size: 0.75rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+  }
+}
+
+// ---- Panel ----
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 32px;
+  position: relative;
+  margin-bottom: 24px;
+  width: 100%;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .panel-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+}
+
+// ---- Controls ----
+.controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .ctrl-label {
+    color: var(--dim);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+
+  .size-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    border-radius: 2px;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--glow);
+    }
+  }
+
+  .size-display {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    min-width: 40px;
+    text-align: center;
+  }
+
+  .btn-preset {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+    }
+  }
+}
+
+// ---- DNA Grid ----
+.dna-grid {
+  display: grid;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.dna-cell {
+  width: 52px;
+  height: 52px;
+  background: rgba(13, 37, 64, 0.5);
+  border: 1px solid var(--border);
+  color: var(--accent);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-radius: 2px;
+  outline: none;
+  caret-color: var(--accent);
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 15px var(--glow), inset 0 0 10px var(--glow);
+  }
+
+  &.highlight-h { background: rgba(0, 245, 160, 0.2); border-color: var(--accent); color: #fff; }
+  &.highlight-v { background: rgba(0, 180, 216, 0.2); border-color: var(--accent2); color: #fff; }
+  &.highlight-d { background: rgba(255, 51, 102, 0.15); border-color: var(--danger); color: #fff; }
+  &.invalid { border-color: var(--danger); color: var(--danger); }
+}
+
+// ---- Legend ----
+.legend {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    color: var(--dim);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+    display: inline-block;
+    &.dot-h { background: rgba(0, 245, 160, 0.5); }
+    &.dot-v { background: rgba(0, 180, 216, 0.5); }
+    &.dot-d { background: rgba(255, 51, 102, 0.4); }
+  }
+}
+
+// ---- Actions ----
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    padding: 14px 28px;
+    cursor: pointer;
+    border: none;
+    border-radius: 2px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #00b887, #00f5a0);
+    color: #030810;
+    font-weight: 700;
+
+    &:hover {
+      box-shadow: 0 0 30px rgba(0, 245, 160, 0.4);
+      transform: translateY(-1px);
+    }
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--dim);
+    color: var(--dim);
+
+    &:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+  }
+}
+
+// ---- Result Panel ----
+.result-panel {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: fadeIn 0.4s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  &.mutant {
+    border-color: var(--accent);
+    background: rgba(0, 245, 160, 0.05);
+    &::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+    .result-title { color: var(--accent); }
+  }
+
+  &.human {
+    border-color: var(--danger);
+    background: rgba(255, 51, 102, 0.05);
+    &::before { background: linear-gradient(90deg, transparent, var(--danger), transparent); }
+    .result-title { color: var(--danger); }
+  }
+
+  .result-icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 16px;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .result-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  .result-desc {
+    color: var(--dim);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+}
+
+// ---- Sequence Badges ----
+.result-sequences {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+
+  .seq-badge {
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+
+    &.horizontal { border: 1px solid var(--accent); color: var(--accent); }
+    &.vertical   { border: 1px solid var(--accent2); color: var(--accent2); }
+    &.diagonal   { border: 1px solid var(--danger); color: var(--danger); }
+  }
+}
+
+// ---- Stats ----
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .stat-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-lbl {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+}
+
+// ---- Log ----
+.log {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 16px;
+  font-size: 0.75rem;
+  color: var(--dim);
+  max-height: 120px;
+  overflow-y: auto;
+  text-align: left;
+
+  .log-entry {
+    margin-bottom: 4px;
+    .tag { color: var(--accent2); margin-right: 8px; }
+  }
+}
+
+// ---- Animations ----
+@keyframes spin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ---- Responsive ----
+@media (max-width: 600px) {
+  .dna-cell { width: 40px; height: 40px; font-size: 0.85rem; }
+  .panel { padding: 20px; }
+}
