@@ -18,62 +18,69 @@ export class MutantService {
 
   isMutant(dna: string[]): MutantResult {
     const n = dna.length;
-    let sequenceCount = 0;
     const found: SequenceFound[] = [];
     const highlights = new Set<string>();
     const grid = dna.map(r => r.split(''));
+    // Track unique cell-sets to avoid duplicate sequences
+    const seenKeys = new Set<string>();
 
-    const checkSequence = (cells: [number, number][]): [number, number][] | null => {
+    const checkLine = (cells: [number, number][], type: SequenceFound['type']) => {
       const letters = cells.map(([r, c]) => grid[r][c]);
       for (let i = 0; i <= letters.length - 4; i++) {
-        if (letters[i] === letters[i+1] && letters[i+1] === letters[i+2] && letters[i+2] === letters[i+3]) {
-          return cells.slice(i, i + 4);
+        if (
+          letters[i] === letters[i+1] &&
+          letters[i+1] === letters[i+2] &&
+          letters[i+2] === letters[i+3]
+        ) {
+          const seq = cells.slice(i, i + 4);
+          const key = seq.map(([r, c]) => `${r},${c}`).join('|');
+          if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            const letter = grid[seq[0][0]][seq[0][1]];
+            found.push({ type, cells: seq, letter });
+            seq.forEach(([r, c]) => highlights.add(`${r},${c}:${type[0]}`));
+          }
+          // Only find the FIRST sequence per line (one per direction per row/col/diag)
+          break;
         }
       }
-      return null;
     };
 
-    const addSequence = (type: SequenceFound['type'], cells: [number, number][]) => {
-      sequenceCount++;
-      const letter = grid[cells[0][0]][cells[0][1]];
-      found.push({ type, cells, letter });
-      cells.forEach(([r, c]) => highlights.add(`${r},${c}:${type[0]}`));
-    };
-
-    // Horizontal
+    // Horizontal — n lines
     for (let r = 0; r < n; r++) {
       const cells: [number, number][] = Array.from({ length: n }, (_, c) => [r, c]);
-      const seq = checkSequence(cells);
-      if (seq) addSequence('horizontal', seq);
+      checkLine(cells, 'horizontal');
     }
 
-    // Vertical
+    // Vertical — n lines
     for (let c = 0; c < n; c++) {
       const cells: [number, number][] = Array.from({ length: n }, (_, r) => [r, c]);
-      const seq = checkSequence(cells);
-      if (seq) addSequence('vertical', seq);
+      checkLine(cells, 'vertical');
     }
 
-    // Diagonal top-left → bottom-right
-    for (let startR = 0; startR <= n - 4; startR++) {
-      for (let startC = 0; startC <= n - 4; startC++) {
-        const maxLen = Math.min(n - startR, n - startC);
-        const cells: [number, number][] = Array.from({ length: maxLen }, (_, i) => [startR + i, startC + i]);
-        const seq = checkSequence(cells);
-        if (seq) addSequence('diagonal', seq);
+    // Diagonal ↘ (top-left → bottom-right)
+    // Each unique diagonal is identified by (r - c), ranging from -(n-1) to (n-1)
+    for (let d = -(n - 1); d <= n - 1; d++) {
+      const cells: [number, number][] = [];
+      for (let r = 0; r < n; r++) {
+        const c = r - d;
+        if (c >= 0 && c < n) cells.push([r, c]);
       }
+      if (cells.length >= 4) checkLine(cells, 'diagonal');
     }
 
-    // Diagonal top-right → bottom-left
-    for (let startR = 0; startR <= n - 4; startR++) {
-      for (let startC = 3; startC < n; startC++) {
-        const maxLen = Math.min(n - startR, startC + 1);
-        const cells: [number, number][] = Array.from({ length: maxLen }, (_, i) => [startR + i, startC - i]);
-        const seq = checkSequence(cells);
-        if (seq) addSequence('diagonal', seq);
+    // Diagonal ↙ (top-right → bottom-left)
+    // Each unique diagonal is identified by (r + c), ranging from 0 to 2*(n-1)
+    for (let d = 0; d <= 2 * (n - 1); d++) {
+      const cells: [number, number][] = [];
+      for (let r = 0; r < n; r++) {
+        const c = d - r;
+        if (c >= 0 && c < n) cells.push([r, c]);
       }
+      if (cells.length >= 4) checkLine(cells, 'diagonal');
     }
 
-    return { mutant: sequenceCount > 1, sequences: found, count: sequenceCount, highlights };
+    const count = found.length;
+    return { mutant: count > 1, sequences: found, count, highlights };
   }
 }
